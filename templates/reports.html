@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Laporan Absensi{% endblock %}
+
+{% block content %}
+<div class="glass-card no-print">
+    <div class="card-header">
+        <h3><i class="fas fa-file-alt"></i> Filter Laporan</h3>
+        <button onclick="window.print()" class="btn-primary">
+            <i class="fas fa-print"></i> Cetak Laporan
+        </button>
+    </div>
+    <form method="GET" class="filter-form">
+        <div class="filter-group">
+            <label>Tanggal</label>
+            <select name="day">
+                <option value="">-- Tanggal --</option>
+                {% for day in days %}
+                <option value="{{ day }}" {{ 'selected' if selected_day==day else '' }}>{{ day }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Bulan</label>
+            <select name="month">
+                <option value="">-- Bulan --</option>
+                {% for val, name in months %}
+                <option value="{{ val }}" {{ 'selected' if selected_month==val else '' }}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Tahun</label>
+            <select name="year">
+                <option value="">-- Tahun --</option>
+                {% for year in years %}
+                <option value="{{ year }}" {{ 'selected' if selected_year==year else '' }}>{{ year }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn-secondary">Cari</button>
+        <a href="{{ url_for('reports') }}" class="btn-link">Reset</a>
+    </form>
+</div>
+
+<!-- Report Header for Print -->
+<div class="print-header only-print" style="text-align: center; margin-bottom: 30px;">
+    <h2>KEPOLISIAN NEGARA REPUBLIK INDONESIA</h2>
+    <h3>DAERAH JAWA BARAT</h3>
+    <h4>SEKTOR IBUN</h4>
+    <hr style="border: 1px solid #000; margin: 10px 0;">
+    <h2>LAPORAN KEHADIRAN PERSONEL</h2>
+    <p>Periode:
+        {% if selected_day %}{{ selected_day }}{% endif %}
+        {% if selected_month %}
+        {% for val, name in months if val == selected_month %}{{ name }}{% endfor %}
+        {% endif %}
+        {% if selected_year %}{{ selected_year }}{% else %}Semua Waktu{% endif %}
+    </p>
+</div>
+
+<div class="glass-card">
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>NAMA PERSONEL</th>
+                    <th>NRP</th>
+                    <th>PANGKAT / JABATAN</th>
+                    <th>TANGGAL</th>
+                    <th>DATANG</th>
+                    <th>PULANG</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td class="font-bold">{{ record.user.full_name }}</td>
+                    <td>{{ record.user.nrp if record.user.nrp else '-' }}</td>
+                    <td>
+                        <div class="small-info">{{ record.user.rank if record.user.rank else '-' }}</div>
+                        <div class="small-info muted">{{ record.user.position if record.user.position else '-' }}</div>
+                    </td>
+                    <td>{{ record.date.strftime('%d') }} {{ months[record.date.month - 1][1] }} {{ record.date.year }}
+                    </td>
+                    <td>{{ record.arrival_time.strftime('%H:%M:%S') if record.arrival_time else '-' }}</td>
+                    <td>{{ record.departure_time.strftime('%H:%M:%S') if record.departure_time else '-' }}</td>
+                    <td>
+                        <span class="status-badge {{ record.status|lower }}">
+                            {{ 'Hadir' if record.status == 'Present' else record.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center;">Tidak ada data ditemukan untuk filter ini.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Report Footer for Print -->
+<div class="print-footer only-print" style="margin-top: 50px; text-align: right;">
+    <p>Ibun, {{ datetime.now().strftime('%d') }}
+        {% for val, name in months if val == datetime.now().month %}{{ name }}{% endfor %}
+        {{ datetime.now().year }}</p>
+    <p style="margin-top: 10px;">Petugas Administrasi,</p>
+    <br><br><br>
+    <p><strong>{{ current_user.full_name }}</strong></p>
+    <p>{{ current_user.rank if current_user.rank else '' }} / NRP. {{ current_user.nrp if current_user.nrp else '-' }}
+    </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .font-bold {
+        font-weight: 600;
+    }
+
+    .small-info {
+        font-size: 0.85em;
+        line-height: 1.2;
+    }
+
+    .muted {
+        color: #666;
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .btn-link {
+        text-decoration: none;
+        color: #666;
+        margin-left: 10px;
+        font-size: 0.9em;
+    }
+
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+
+        .only-print {
+            display: block !important;
+        }
+
+        body {
+            background: white !important;
+            font-size: 12pt;
+        }
+
+        .glass-card {
+            box-shadow: none !important;
+            border: none !important;
+            background: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .container {
+            padding: 0 !important;
+            display: block !important;
+        }
+
+        .sidebar,
+        .topbar {
+            display: none !important;
+        }
+
+        .main-content {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+        }
+
+        .content-wrapper {
+            padding: 0 !important;
+        }
+
+        table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            border: 1px solid #000 !important;
+        }
+
+        th,
+        td {
+            border: 1px solid #000 !important;
+            padding: 8px !important;
+            color: black !important;
+        }
+
+        .status-badge {
+            background: none !important;
+            border: none !important;
+            color: black !important;
+            padding: 0 !important;
+        }
+    }
+
+    .only-print {
+        display: none;
+    }
+</style>
+{% endblock %}

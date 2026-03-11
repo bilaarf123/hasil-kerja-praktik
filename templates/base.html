@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-qrcode"></i> Absensi</h2>
+            </div>
+            <ul class="nav-links">
+                <li>
+                    <a href="{{ url_for('dashboard') }}"
+                        class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">
+                        <i class="fas fa-th-large"></i>
+                        <span>Dashboard Monitoring</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('scan_arrival') }}"
+                        class="{{ 'active' if request.endpoint == 'scan_arrival' else '' }}">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Datang</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('scan_departure') }}"
+                        class="{{ 'active' if request.endpoint == 'scan_departure' else '' }}">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Pulang</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('departments') }}"
+                        class="{{ 'active' if request.endpoint == 'departments' else '' }}">
+                        <i class="fas fa-building"></i>
+                        <span>Bagian</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('reports') }}" class="{{ 'active' if request.endpoint == 'reports' else '' }}">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Laporan</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="logout-btn">
+                <a href="{{ url_for('logout') }}">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="page-title">
+                    <h1>{{ self.title() }}</h1>
+                </div>
+                <div class="user-profile">
+                    <div class="profile-info">
+                        <span class="user-name">{{ current_user.full_name }}</span>
+                        <span class="user-role">{{ 'Admin' if current_user.role == 'admin' else 'Pengguna' }}</span>
+                    </div>
+                    <a href="{{ url_for('profile') }}" class="profile-pic">
+                        <img src="https://ui-avatars.com/api/?name={{ current_user.full_name }}&background=random"
+                            alt="Profil">
+                    </a>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="content-wrapper">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

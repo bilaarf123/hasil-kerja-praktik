@@ -1,0 +1,49 @@
+@startuml
+' --- Konfigurasi Visual ---
+skinparam handwritten false
+skinparam monochrome false
+skinparam shadowing false
+skinparam DefaultFontName "Poppins"
+skinparam ActivityBackgroundColor White
+skinparam ActivityBorderColor #2c3e50
+skinparam ActivityFontSize 12
+skinparam ArrowColor #2c3e50
+skinparam diamondBackgroundColor #ecf0f1
+skinparam diamondBorderColor #2c3e50
+
+title **Activity Diagram - Scan QR Code (Presensi)**\nSistem Absensi QR Code Polsek Ibun
+
+|User|
+start
+:Pilih Menu Datang / Pulang;
+:Sistem Membuka Kamera Scanner;
+:Arahkan Kamera ke QR Code Kantor;
+
+|Sistem|
+:Menangkap Data QR Code;
+:Validasi Data QR;
+
+if (Data QR Valid?) then (Ya)
+    :Tentukan Waktu Saat Ini;
+    :Identifikasi User dari Session;
+    
+    if (Mode "Datang"?) then (Ya)
+        :Simpan ke Kolom arrival_time;
+        :Set Status (Present/Late);
+    else (Tidak/Mode "Pulang")
+        :Simpan ke Kolom departure_time;
+        :Update Record Hari Ini;
+    endif
+    
+    :Tampilkan Notifikasi Berhasil;
+    |User|
+    :Melihat Feedback "Sukses";
+else (Tidak)
+    |Sistem|
+    :Tampilkan Notifikasi Gagal / QR Tidak Valid;
+    |User|
+    :Melihat Feedback "Gagal";
+endif
+
+stop
+@enduml

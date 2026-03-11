@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Scan QR Code{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="text-align: center;">
+    <h3>Memindai untuk {{ 'Kehadiran Masuk' if mode == 'arrival' else 'Kehadiran Pulang' }}</h3>
+    <p>Silakan arahkan kamera ke QR Code.</p>
+
+    <div id="reader" style="width: 100%; max-width: 500px; margin: 20px auto;"></div>
+
+    <div
+        style="background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; margin: 0 auto 20px; max-width: 500px; text-align: left; font-size: 0.9rem; border: 1px solid #ffeeba;">
+        <strong><i class="fas fa-exclamation-triangle"></i> Kamera Tidak Muncul?</strong><br>
+        Jika Anda melihat pesan <em>"NotAllowedError: Permission denied"</em>, artinya browser Anda memblokir akses ke
+        kamera.<br><br>
+        <strong>Cara memperbaikinya:</strong>
+        <ul style="margin-top: 5px; margin-bottom: 0; padding-left: 20px;">
+            <li>Klik ikon <strong>Kamera bersilang</strong> atau <strong>Gembok</strong> di sisi kanan/kiri kolom alamat
+                web URL di atas.</li>
+            <li>Pilih "Selalu izinkan" (Always allow) akses kamera untuk situs ini.</li>
+            <li>Refresh halaman ini (F5) setelah memberikan izin.</li>
+        </ul>
+        <div style="margin-top: 10px; font-size: 0.8rem; opacity: 0.8;">Atau jika Anda mengakses lewat HP di jaringan
+            yang sama, gunakan IP router (misal: http://192.168.1.5:5000) dan setel browser untuk mengizinkan kamera
+            pada IP lokal.</div>
+    </div>
+
+    <div id="result-message" style="margin-top: 20px; font-weight: bold;"></div>
+</div>
+
+<div class="glass-card">
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <h3 style="margin: 0;">Riwayat Absensi Terbaru</h3>
+
+        <form method="GET" action="{{ url_for('scan_arrival' if mode == 'arrival' else 'scan_departure') }}"
+            style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+            <div class="form-group" style="margin-bottom: 0; min-width: 100px;">
+                <select name="day" class="form-control" style="padding: 5px 10px; font-size: 0.85rem;">
+                    <option value="">-- Tanggal --</option>
+                    {% for d in days %}
+                    <option value="{{ d }}" {{ 'selected' if selected_day==d else '' }}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0; min-width: 130px;">
+                <select name="month" class="form-control" style="padding: 5px 10px; font-size: 0.85rem;">
+                    <option value="">-- Bulan --</option>
+                    {% for m_id, m_name in months %}
+                    <option value="{{ m_id }}" {{ 'selected' if selected_month==m_id else '' }}>{{ m_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0; min-width: 100px;">
+                <select name="year" class="form-control" style="padding: 5px 10px; font-size: 0.85rem;">
+                    <option value="">-- Tahun --</option>
+                    {% for y in years %}
+                    <option value="{{ y }}" {{ 'selected' if selected_year==y else '' }}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-primary"
+                style="width: auto; padding: 5px 15px; font-size: 0.85rem;">Cari</button>
+        </form>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>NAMA</th>
+                    <th>JABATAN</th>
+                    <th style="min-width: 150px;">TANGGAL</th>
+                    <th>{{ 'JAM MASUK' if mode == 'arrival' else 'JAM PULANG' }}</th>
+                    <th>QR CODE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td style="font-weight: 600;">{{ record.user.full_name }}</td>
+                    <td>{{ record.user.position or '-' }}</td>
+                    <td>
+                        {{ record.date.strftime('%d') }}
+                        {% for m_id, m_name in months %}{% if m_id == record.date.month %}{{ m_name }}{% endif %}{%
+                        endfor %}
+                        {{ record.date.strftime('%Y') }}
+                    </td>
+                    <td
+                        style="color: {{ 'var(--primary-color)' if mode == 'arrival' else '#d63031' }}; font-weight: 600;">
+                        {% if mode == 'arrival' %}
+                        {{ record.arrival_time.strftime('%H:%M') if record.arrival_time else '-' }}
+                        {% else %}
+                        {{ record.departure_time.strftime('%H:%M') if record.departure_time else '-' }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('user_qr', user_id=record.user.id) }}" target="_blank"
+                            title="Klik untuk memperbesar QR Code">
+                            <div
+                                style="background-color: white; padding: 2px; display: inline-block; border-radius: 4px; border: 1px solid #ddd; transition: transform 0.2s;">
+                                <img src="{{ url_for('user_qr', user_id=record.user.id) }}" alt="QR"
+                                    style="width: 40px; height: 40px; display: block;"
+                                    onmouseover="this.parentElement.style.transform='scale(1.1)'"
+                                    onmouseout="this.parentElement.style.transform='scale(1)'">
+                            </div>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center;">Belum ada data absensi.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const mode = "{{ mode }}"; // 'arrival' or 'departure'
+    let html5QrCode = null;
+
+    function onScanSuccess(decodedText, decodedResult) {
+        console.log(`Code matched = ${decodedText}`, decodedResult);
+
+        // Visual success feedback
+        const readerElement = document.getElementById("reader");
+        readerElement.classList.add("success");
+        readerElement.style.borderColor = "#2ecc71";
+
+        // Stop scanning after success
+        if (html5QrCode) {
+            html5QrCode.stop().then(() => {
+                console.log("Scan stopped.");
+            }).catch(err => console.error(err));
+        }
+
+        // Send to backend
+        fetch("{{ url_for('record_attendance') }}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ qr_code: decodedText, type: mode })
+        })
+            .then(response => response.json())
+            .then(data => {
+                const resultDiv = document.getElementById("result-message");
+                if (data.status === "success") {
+                    resultDiv.innerHTML = `
+                    <div class="alert alert-success" style="margin-top:15px; border-left: 5px solid #2ecc71; animation: slideIn 0.3s ease-out;">
+                        <i class="fas fa-check-circle"></i> <strong>Berhasil!</strong><br>
+                        ${data.message}
+                    </div>`;
+                    setTimeout(() => { window.location.href = "{{ url_for('dashboard') }}"; }, 1800);
+                } else {
+                    resultDiv.innerHTML = `
+                    <div class="alert alert-danger" style="margin-top:15px; border-left: 5px solid #e74c3c;">
+                        <i class="fas fa-times-circle"></i> <strong>Gagal:</strong> ${data.message}
+                    </div>`;
+                    // Restart scanning after 3 seconds if failed
+                    setTimeout(() => {
+                        readerElement.classList.remove("success");
+                        readerElement.style.borderColor = "transparent";
+                        startScanner();
+                    }, 3000);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById("result-message").innerHTML = '<div class="alert alert-danger">Terjadi kesalahan koneksi. Silakan periksa jaringan Anda.</div>';
+            });
+    }
+
+    function startScanner() {
+        const resultDiv = document.getElementById("result-message");
+        resultDiv.innerHTML = '<p style="color: #6c5ce7;"><i class="fas fa-spinner fa-spin"></i> Sedang mengaktifkan kamera...</p>';
+
+        if (html5QrCode) {
+            html5QrCode.clear();
+        }
+
+        html5QrCode = new Html5Qrcode("reader");
+        const config = {
+            fps: 20,
+            qrbox: { width: 280, height: 280 },
+            aspectRatio: 1.0
+        };
+
+        // Prioritas Pertama: Kamera Belakang (Environment)
+        html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess)
+            .then(() => {
+                resultDiv.innerHTML = '<p style="color: #2ecc71;"><i class="fas fa-video"></i> Kamera Aktif. Siap memindai QR Code Bapak.</p>';
+            })
+            .catch(err => {
+                console.warn("Gagal start dengan environment, mencoba default browser:", err);
+                // Fallback: Jika gagal, biarkan browser memilih kamera apa saja yang tersedia
+                html5QrCode.start({ facingMode: "user" }, config, onScanSuccess)
+                    .then(() => {
+                        resultDiv.innerHTML = '<p style="color: #e67e22;"><i class="fas fa-video"></i> Menggunakan Kamera Depan. Silakan arahkan QR ke layar.</p>';
+                    })
+                    .catch(err2 => {
+                        console.error("Critical Scanner Error:", err2);
+                        document.getElementById("result-message").innerHTML = `
+                    <div class="alert alert-danger" style="border-left: 5px solid #d63031;">
+                        <i class="fas fa-camera"></i> <strong>Kamera Tidak Muncul!</strong><br>
+                        Sistem tidak mendapatkan akses kamera. <br>
+                        <small>Pesan Error: ${err2.message}</small><br>
+                        <button onclick="location.reload()" class="btn-primary" style="margin-top:15px; width:auto; padding:8px 20px;">
+                            <i class="fas fa-sync-alt"></i> Tekan untuk Coba Lagi
+                        </button>
+                    </div>`;
+                    });
+            });
+    }
+
+    // Jalankan scanner saat DOM selesai dimuat
+    document.addEventListener("DOMContentLoaded", () => {
+        // Beri sedikit delay agar rendering base UI selesai
+        setTimeout(startScanner, 500);
+    });
+</script>
+{% endblock %}

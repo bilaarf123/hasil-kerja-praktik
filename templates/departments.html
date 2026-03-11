@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Departments{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="margin-bottom: 20px; padding: 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <h3 style="margin: 0;">Data Bagian & Karyawan</h3>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <div style="position: relative;">
+                <i class="fas fa-search"
+                    style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #636e72; font-size: 0.85rem;"></i>
+                <input type="text" id="searchInput" placeholder="Cari nama, pangkat, NRP, jabatan..."
+                    class="form-control"
+                    style="padding: 8px 12px 8px 35px; font-size: 0.85rem; min-width: 280px; border-radius: 8px;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card">
+    <div class="table-container">
+        <table id="bagianTable">
+            <thead>
+                <tr>
+                    <th>NO</th>
+                    <th>NAMA</th>
+                    <th>PANGKAT</th>
+                    <th>NRP</th>
+                    <th>JABATAN</th>
+                    <th>BAGIAN</th>
+                    <th>QR CODE</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td style="font-weight: 600;">{{ u.full_name }}</td>
+                    <td>{{ u.rank or '-' }}</td>
+                    <td>{{ u.nrp or '-' }}</td>
+                    <td>{{ u.position or '-' }}</td>
+                    <td><span class="status-badge"
+                            style="background: rgba(255,255,255,0.1); color: white; padding: 2px 8px; border-radius: 4px;">{{
+                            u.department.name if u.department else '-' }}</span></td>
+                    <td>
+                        <img src="{{ url_for('user_qr', user_id=u.id) }}" alt="QR"
+                            style="width: 40px; height: 40px; border-radius: 4px;">
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <a href="{{ url_for('user_detail', user_id=u.id) }}" class="btn-primary"
+                                style="padding: 2px 8px; font-size: 0.75rem; background: #007bff; text-decoration: none; border-radius: 5px;">Detail</a>
+                            <a href="{{ url_for('user_edit', user_id=u.id) }}" class="btn-primary"
+                                style="padding: 2px 8px; font-size: 0.75rem; background: #ffc107; color: black; text-decoration: none; border-radius: 5px;">Edit</a>
+                            <a href="{{ url_for('user_delete', user_id=u.id) }}" class="btn-primary"
+                                style="padding: 2px 8px; font-size: 0.75rem; background: #dc3545; text-decoration: none; border-radius: 5px;"
+                                onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')">Hapus</a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" style="text-align: center;">Belum ada data karyawan.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchInput').addEventListener('input', function () {
+        const filter = this.value.toLowerCase();
+        const table = document.getElementById('bagianTable');
+        const rows = table.querySelectorAll('tbody tr');
+        let visibleIndex = 0;
+
+        rows.forEach(function (row) {
+            const cells = row.querySelectorAll('td');
+            if (cells.length <= 1) return; // skip empty row
+
+            // Search across Nama(1), Pangkat(2), NRP(3), Jabatan(4), Bagian(5)
+            const text = [cells[1], cells[2], cells[3], cells[4], cells[5]]
+                .map(c => c.textContent.toLowerCase()).join(' ');
+
+            if (text.includes(filter)) {
+                row.style.display = '';
+                visibleIndex++;
+                cells[0].textContent = visibleIndex; // update NO
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Detail Karyawan{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <img src="https://ui-avatars.com/api/?name={{ user.full_name }}&background=6c5ce7&color=fff&size=128"
+            style="width: 120px; height: 120px; border-radius: 50%; border: 4px solid white; box-shadow: 0 10px 20px rgba(0,0,0,0.1); margin-bottom: 15px;">
+        <h2 style="margin: 0; color: var(--primary-color);">{{ user.full_name }}</h2>
+        <p style="color: #636e72; font-weight: 500;">{{ user.position or 'Position not set' }}</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+        <div class="stat-info">
+            <p style="font-size: 0.8rem; color: #636e72; margin-bottom: 5px;">Username</p>
+            <p style="font-weight: 600;">@{{ user.username }}</p>
+        </div>
+        <div class="stat-info">
+            <p style="font-size: 0.8rem; color: #636e72; margin-bottom: 5px;">Bagian</p>
+            <p style="font-weight: 600;">{{ user.department.name if user.department else '-' }}</p>
+        </div>
+        <div class="stat-info">
+            <p style="font-size: 0.8rem; color: #636e72; margin-bottom: 5px;">Pangkat</p>
+            <p style="font-weight: 600;">{{ user.rank or '-' }}</p>
+        </div>
+        <div class="stat-info">
+            <p style="font-size: 0.8rem; color: #636e72; margin-bottom: 5px;">NRP</p>
+            <p style="font-weight: 600;">{{ user.nrp or '-' }}</p>
+        </div>
+    </div>
+
+    <div
+        style="text-align: center; background: rgba(0,0,0,0.03); padding: 20px; border-radius: 15px; border: 1px dashed rgba(0,0,0,0.1);">
+        <p style="font-size: 0.8rem; color: #636e72; margin-bottom: 10px;">Personal QR Code</p>
+        <img src="{{ url_for('user_qr', user_id=user.id) }}" alt="QR Code"
+            style="width: 150px; height: 150px; border-radius: 10px; background: white; padding: 10px;">
+        <p style="font-family: monospace; font-size: 0.8rem; margin-top: 10px; color: #636e72;">{{ user.qr_code_data or
+            'USER_' + user.username.upper() }}</p>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 30px;">
+        <a href="{{ url_for('departments') }}" class="btn-primary"
+            style="flex: 1; background: #636e72; text-decoration: none; text-align: center; border-radius: 10px; padding: 12px;">Kembali</a>
+        <a href="{{ url_for('user_edit', user_id=user.id) }}" class="btn-primary"
+            style="flex: 1; text-decoration: none; text-align: center; border-radius: 10px; padding: 12px;">Edit
+            Data</a>
+    </div>
+</div>
+{% endblock %}

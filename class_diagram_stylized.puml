@@ -1,0 +1,87 @@
+@startuml
+' --- Konfigurasi Visual (Mengikuti Gaya Gambar) ---
+skinparam handwritten false
+skinparam monochrome false
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+' Warna khusus sesuai gambar
+!define BLUE_BOX #d1ecf1
+!define GREEN_BOX #d4edda
+!define CYAN_BOX #e2f3f5
+!define YELLOW_BOX #fff3cd
+!define PURPLE_BOX #f3e5f5
+
+title Class Diagram - Sistem Absensi QR Code Polsek Ibun
+
+' --- Manajemen Bagian (Top Left) ---
+package "Manajemen Bagian" <<Rectangle>> BLUE_BOX {
+    class "Department" as Dept BLUE_BOX {
+        - id : Integer (PK)
+        - name : String (Unique)
+        --
+        + getUsers()
+    }
+    note bottom of Dept : Mencatat unit kerja atau\nfungsi di lingkungan Polsek.
+}
+
+' --- Manajemen Pengguna & Akses (Middle Top) ---
+package "Manajemen Pengguna" <<Rectangle>> GREEN_BOX {
+    class "User_Account" as UserAcc GREEN_BOX {
+        - username : String (Unique)
+        - password : Password
+        - role : String (Admin/User)
+        --
+        + login()
+        + logout()
+    }
+    note bottom of UserAcc : Mengelola hak akses sistem\nberdasarkan peran anggota.
+}
+
+' --- Manajemen Personel (Bottom Left) ---
+package "Data Anggota" <<Rectangle>> CYAN_BOX {
+    class "Personel" as Pers CYAN_BOX {
+        - nrp : String (Unique)
+        - full_name : String
+        - rank : String
+        - position : String
+        - qr_code_data : String
+        --
+        + generateQR()
+    }
+    note bottom of Pers : Unit inti data personel yang\nmemiliki identitas QR Code.
+}
+
+' --- Operasional & Monitoring (Middle Bottom) ---
+package "Operasional & Monitoring" <<Rectangle>> YELLOW_BOX {
+    class "Attendance" as Att YELLOW_BOX {
+        - date : Date
+        - arrival_time : DateTime
+        - departure_time : DateTime
+        - status : String
+        --
+        + recordScan()
+    }
+    note bottom of Att : Mencatat aktivitas log\npresensi harian personel.
+}
+
+' --- Pelaporan (Right) ---
+package "Pelaporan" <<Rectangle>> PURPLE_BOX {
+    class "Laporan" as Report PURPLE_BOX {
+        - id_lap : Int (PK)
+        - jenis_laporan : String
+        - user_id : Int (FK)
+        --
+        + exportPDF()
+    }
+    note bottom of Report : Menghasilkan pratinjau dan\ndokumen riwayat absensi.
+}
+
+' --- Relasi Antar Class ---
+Dept "1" -- "0..*" Pers : memiliki >
+UserAcc "1" -- "1" Pers : otorisasi >
+Pers "1" -- "0..*" Att : melakukan >
+Att "0..*" -- "1" Report : memuat >
+
+@enduml

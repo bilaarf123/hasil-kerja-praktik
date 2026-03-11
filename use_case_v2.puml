@@ -1,0 +1,45 @@
+@startuml
+left to right direction
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecase {
+    BackgroundColor white
+    BorderColor black
+}
+
+actor Admin #gray;line:black;line.bold
+
+rectangle "Sistem Absensi Berbasis QR Code" {
+    usecase "Login" as UC1
+    
+    ' Kelompok Fitur Utama (Diposisikan di tengah)
+    rectangle "Fitur Utama" as MiddleGroup {
+        usecase "Melihat Dashboard Monitoring" as UC2
+        usecase "Mengelola Data Bagian" as UC3
+        usecase "Mengelola Data Personel" as UC4
+        usecase "Melakukan Scan Absen Datang" as UC5
+        usecase "Melakukan Scan Absen Pulang" as UC6
+        usecase "Melihat dan Mencetak Laporan" as UC7
+    }
+    
+    usecase "Logout" as UC8
+
+    ' Memandu urutan horizontal: Login -> Fitur -> Logout
+    UC1 -[hidden]right- UC2
+    UC7 -[hidden]right- UC8
+
+    ' Hubungan langsung Admin ke semua tugas (Tanpa Include)
+    Admin -- UC1
+    Admin -- UC2
+    Admin -- UC3
+    Admin -- UC4
+    Admin -- UC5
+    Admin -- UC6
+    Admin -- UC7
+    Admin -- UC8
+}
+
+footer Sistem Absensi Polsek Ibun
+@enduml

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Tambah Aset Baru{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <div style="margin-bottom: 25px;">
+        <h2 style="font-weight: 600; color: #333;">Tambah Aset Baru</h2>
+    </div>
+
+    <form method="POST" action="{{ url_for('add_asset') }}">
+        <div
+            style="background: rgba(0,0,0,0.03); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid rgba(0,0,0,0.05);">
+            <h4 style="margin-bottom: 10px; font-size: 0.9rem; color: #555;">Komponen Kode Lokasi (12 Digit)</h4>
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;">
+                <div>
+                    <label style="font-size: 0.8rem;">Satwil (4 Digit)</label>
+                    <input type="text" name="yayasan" placeholder="0000" maxlength="4" class="glass-input"
+                        style="padding: 8px;">
+                </div>
+                <div>
+                    <label style="font-size: 0.8rem;">Satker (2 Digit)</label>
+                    <input type="text" name="rektorat" placeholder="00" maxlength="2" class="glass-input"
+                        style="padding: 8px;">
+                </div>
+                <div>
+                    <label style="font-size: 0.8rem;">Polsek (2 Digit)</label>
+                    <input type="text" name="fakultas" placeholder="00" maxlength="2" class="glass-input"
+                        style="padding: 8px;">
+                </div>
+                <div>
+                    <label style="font-size: 0.8rem;">Unit/Fungsi (2 Digit)</label>
+                    <select name="prodi" class="glass-input" style="padding: 8px;">
+                        <option>Pilih...</option>
+                        <option value="SABH">Sabhara</option>
+                        <option value="RESK">Reskrim</option>
+                        <option value="INTL">Intelkam</option>
+                        <option value="BINM">Binmas</option>
+                        <option value="LANT">Lantas</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 0.8rem;">Ruangan (2 Digit)</label>
+                    <input type="text" name="ruangan" placeholder="00" maxlength="2" class="glass-input"
+                        style="padding: 8px;">
+                </div>
+            </div>
+        </div>
+
+        <div
+            style="background: rgba(0,0,0,0.03); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid rgba(0,0,0,0.05);">
+            <h4 style="margin-bottom: 10px; font-size: 0.9rem; color: #555;">Komponen Kode Barang (15 Digit)</h4>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 15px;">
+                <div>
+                    <label style="font-size: 0.8rem;">Golongan (2 Digit)</label>
+                    <input type="text" name="golongan" placeholder="00" maxlength="2" class="glass-input"
+                        style="padding: 8px;">
+                </div>
+                <div>
+                    <label style="font-size: 0.8rem;">Bidang (2 Digit)</label>
+                    <input type="text" name="bidang" placeholder="00" maxlength="2" class="glass-input"
+                        style="padding: 8px;">
+                </div>
+                <div>
+                    <label style="font-size: 0.8rem;">Kelompok (2 Digit)</label>
+                    <input type="text" name="kelompok" placeholder="00" maxlength="2" class="glass-input"
+                        style="padding: 8px;">
+                </div>
+                <div>
+                    <label style="font-size: 0.8rem;">Sub-Kel (2 Digit)</label>
+                    <input type="text" name="sub_kel" placeholder="00" maxlength="2" class="glass-input"
+                        style="padding: 8px;">
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                <div>
+                    <label style="font-size: 0.8rem;">Tahun (4 Digit)</label>
+                    <input type="text" name="tahun" value="2025" maxlength="4" class="glass-input"
+                        style="padding: 8px;">
+                </div>
+                <div>
+                    <label style="font-size: 0.8rem;">Urutan Ruangan (1 Digit)</label>
+                    <select name="urutan_ruangan" class="glass-input" style="padding: 8px;">
+                        <option>Pilih...</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 0.8rem;">Nomor Urut (2 Digit)</label>
+                    <input type="text" name="nomor_urut" placeholder="00" maxlength="2" class="glass-input"
+                        style="padding: 8px;">
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 20px;">
+            <div>
+                <label>Nama Aset</label>
+                <input type="text" name="nama_aset" class="glass-input" required>
+            </div>
+            <div>
+                <label>Kategori</label>
+                <select name="kategori" class="glass-input">
+                    <option>Pilih...</option>
+                    <option>UPS</option>
+                    <option>PC</option>
+                    <option>Laptop</option>
+                </select>
+            </div>
+            <div>
+                <label>Lokasi</label>
+                <select name="lokasi" class="glass-input">
+                    <option>Pilih...</option>
+                    <option>Lab Multimedia</option>
+                    <option>Ruang Rektor</option>
+                    <option>Fakultas Teknik</option>
+                </select>
+            </div>
+            <div>
+                <label>Deskripsi</label>
+                <textarea name="deskripsi" class="glass-input" rows="2"></textarea>
+            </div>
+            <div>
+                <label>Kondisi</label>
+                <select name="kondisi" class="glass-input">
+                    <option value="Baik">Baik</option>
+                    <option value="Rusak Ringan">Rusak Ringan</option>
+                    <option value="Rusak Berat">Rusak Berat</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn-primary" style="width: auto;">Simpan & Generate QR</button>
+            <a href="{{ url_for('departments') }}" class="btn-secondary"
+                style="width: auto; background: #6c757d; color: white;">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

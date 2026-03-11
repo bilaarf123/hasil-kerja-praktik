@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Data Karyawan{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+    <h2 style="margin-bottom: 25px; color: var(--primary-color);">Edit Profil Karyawan</h2>
+
+    <form method="POST">
+        <div class="form-group">
+            <label for="full_name">Nama Lengkap</label>
+            <input type="text" id="full_name" name="full_name" class="form-control" value="{{ user.full_name }}"
+                required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label for="rank">Pangkat</label>
+                <input type="text" id="rank" name="rank" class="form-control" value="{{ user.rank or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="nrp">NRP</label>
+                <input type="text" id="nrp" name="nrp" class="form-control" value="{{ user.nrp or '' }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="position">Jabatan</label>
+            <input type="text" id="position" name="position" class="form-control" value="{{ user.position or '' }}">
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 30px;">
+            <a href="{{ url_for('departments') }}" class="btn-primary"
+                style="flex: 1; background: #636e72; text-decoration: none; text-align: center; border-radius: 10px; padding: 12px;">Batal</a>
+            <button type="submit" class="btn-primary" style="flex: 2;">Simpan Perubahan</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

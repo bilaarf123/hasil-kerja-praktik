@@ -1,0 +1,45 @@
+@startuml
+' --- Konfigurasi Visual ---
+skinparam handwritten false
+skinparam monochrome false
+skinparam shadowing false
+skinparam DefaultFontName "Poppins"
+skinparam ActivityBackgroundColor White
+skinparam ActivityBorderColor #2c3e50
+skinparam ActivityFontSize 12
+skinparam ArrowColor #2c3e50
+skinparam diamondBackgroundColor #ecf0f1
+skinparam diamondBorderColor #2c3e50
+
+title **Activity Diagram - Manajemen Bagian & Personel**\nSistem Absensi QR Code Polsek Ibun
+
+|Admin|
+start
+:Akses Menu Bagian;
+
+|Sistem|
+:Query Seluruh Data Personel;
+:Query Data Department;
+:Tampilkan Daftar Personel per Bagian;
+
+|Admin|
+if (Pilih Aksi?) then (Lihat Detail)
+    :Klik Ikon Detail;
+    |Sistem|
+    :Ambil Profil Lengkap Personel;
+    :Tampilkan Halaman Detail;
+else (Edit Data)
+    :Klik Ikon Edit;
+    |Admin|
+    :Input Perubahan Data (Pangkat/Jabatan);
+    :Klik Simpan;
+    |Sistem|
+    :Validasi Input;
+    :Simpan Perubahan ke Database;
+    :Tampilkan Notifikasi Sukses;
+endif
+
+|Admin|
+:Melihat Hasil Pembaruan;
+stop
+@enduml

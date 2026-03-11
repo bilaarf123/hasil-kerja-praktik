@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk - Sistem Absensi</title>
+    <!-- Use base style -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <div class="login-container">
+        <!-- Re-using glass-card directly in login container for simpler layout -->
+        <div class="login-card">
+            <div class="login-header">
+                <h2>Selamat Datang</h2>
+                <p>Silakan masuk ke akun Anda</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div style="margin-bottom: 20px;">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div id="login-form-wrapper">
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" class="form-control"
+                            placeholder="Masukkan username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Kata Sandi</label>
+                        <input type="password" id="password" name="password" class="form-control"
+                            placeholder="Masukkan kata sandi" required>
+                    </div>
+                    <button type="submit" class="btn-primary" style="margin-bottom: 15px;">Masuk</button>
+
+                    <div style="text-align: center; margin-bottom: 15px; color: #666; font-size: 0.9rem;">
+                        <span>— atau —</span>
+                    </div>
+                </form>
+
+                <button type="button" id="btn-scan-qr" class="btn-primary"
+                    style="background: var(--secondary-color); border: none;">
+                    <i class="fas fa-qrcode"></i> Masuk via QR Code
+                </button>
+            </div>
+
+            <div id="qr-scanner-wrapper" style="display: none;">
+                <div id="reader" style="width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 15px;"></div>
+                <div id="scan-message" style="margin-bottom: 15px; font-size: 0.9rem; font-weight: 500;"></div>
+                <button type="button" id="btn-cancel-scan" class="btn-primary"
+                    style="background: #e74c3c; border: none;">
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <script>
+        const loginFormWrapper = document.getElementById('login-form-wrapper');
+        const qrScannerWrapper = document.getElementById('qr-scanner-wrapper');
+        const btnScanQr = document.getElementById('btn-scan-qr');
+        const btnCancelScan = document.getElementById('btn-cancel-scan');
+        const scanMessage = document.getElementById('scan-message');
+        let html5QrCode = null;
+
+        function startScanner() {
+            loginFormWrapper.style.display = 'none';
+            qrScannerWrapper.style.display = 'block';
+            scanMessage.innerHTML = '<p style="color: #6c5ce7;">Mengaktifkan kamera...</p>';
+            scanMessage.className = '';
+
+            html5QrCode = new Html5Qrcode("reader");
+            const config = { fps: 20, qrbox: { width: 250, height: 250 } };
+
+            html5QrCode.start({ facingMode: "user" }, config, (decodedText) => {
+                // Success
+                html5QrCode.stop();
+                scanMessage.innerHTML = '<p style="color: #2ecc71;">QR Terbaca! Sedang memproses...</p>';
+
+                fetch("{{ url_for('login_qr') }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ qr_code: decodedText })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === "success") {
+                            scanMessage.innerHTML = `<p style="color: #2ecc71;">${data.message}</p>`;
+                            setTimeout(() => { window.location.href = "{{ url_for('dashboard') }}"; }, 1000);
+                        } else {
+                            scanMessage.innerHTML = `<p style="color: #e74c3c;">${data.message}</p>`;
+                            setTimeout(() => {
+                                html5QrCode.start({ facingMode: "user" }, config, arguments.callee);
+                                scanMessage.innerHTML = '<p>Silakan scan ulang QR Code Anda</p>';
+                            }, 2000);
+                        }
+                    })
+                    .catch(err => {
+                        scanMessage.innerHTML = '<p style="color: #e74c3c;">Kesalahan koneksi.</p>';
+                    });
+
+            }).catch(err => {
+                scanMessage.innerHTML = `<p style="color: #e74c3c;">Gagal membuka kamera: ${err}</p>`;
+            });
+        }
+
+        function stopScanner() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    qrScannerWrapper.style.display = 'none';
+                    loginFormWrapper.style.display = 'block';
+                }).catch(err => {
+                    qrScannerWrapper.style.display = 'none';
+                    loginFormWrapper.style.display = 'block';
+                });
+            } else {
+                qrScannerWrapper.style.display = 'none';
+                loginFormWrapper.style.display = 'block';
+            }
+        }
+
+        btnScanQr.addEventListener('click', startScanner);
+        btnCancelScan.addEventListener('click', stopScanner);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,108 @@
+@startuml
+' --- Konfigurasi Visual Profesional ---
+skinparam handwritten false
+skinparam monochrome false
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam roundcorner 15
+
+' Konfigurasi Font dan Warna
+skinparam DefaultFontName "Poppins"
+skinparam TitleFontSize 20
+skinparam TitleFontColor #2c3e50
+
+skinparam class {
+    BackgroundColor White
+    ArrowColor #2c3e50
+    BorderColor #2c3e50
+    HeaderBackgroundColor #34495e
+    HeaderFontColor White
+    AttributeFontSize 11
+    AttributeFontColor #2c3e50
+}
+
+' Palet Warna (Soft Pastels)
+!define BLUE_BOX #E3F2FD
+!define GREEN_BOX #E8F5E9
+!define CYAN_BOX #E0F7FA
+!define ORANGE_BOX #FFF3E0
+!define PURPLE_BOX #F3E5F5
+
+title **Class Diagram**\nRancang Bangun Website Absensi menggunakan QR Code\nPada Kantor Polsek Ibun
+
+' --- Blok 1: Infrastruktur Bagian ---
+package "Manajemen Struktur" <<Rectangle>> BLUE_BOX {
+    class "Department" as Dept << (M, #BBDEFB) Model >> BLUE_BOX {
+        * id : Integer [PK]
+        --
+        * name : String {Unique}
+        --
+        + list_personel() : List
+    }
+}
+
+' --- Blok 2: Keamanan & Akses ---
+package "Manajemen Akses" <<Rectangle>> GREEN_BOX {
+    class "Users" as User << (M, #C8E6C9) Model >> GREEN_BOX {
+        * username : String [Unique]
+        --
+        * password : Hash
+        * role : Enum(Admin, Personel)
+        --
+        + authenticate() : Boolean
+        + update_session()
+    }
+}
+
+' --- Blok 3: Entitas Inti Personel ---
+package "Entitas Personel" <<Rectangle>> CYAN_BOX {
+    class "Profile_Personel" as Pers << (M, #B2EBF2) Model >> CYAN_BOX {
+        * nrp : String [PK, Unique]
+        --
+        * full_name : String
+        * rank : String
+        * position : String
+        * qr_code_data : String
+        --
+        + generate_qr_identity()
+        + update_profile_pic()
+    }
+}
+
+' --- Blok 4: Transaksi Absensi ---
+package "Operasional Presensi" <<Rectangle>> ORANGE_BOX {
+    class "Attendance" as Att << (M, #FFE0B2) Model >> ORANGE_BOX {
+        * id : Integer [PK]
+        --
+        * date : Date
+        * arrival_time : DateTime
+        * departure_time : DateTime
+        * status : Enum(Present, Late, Absent)
+        --
+        + validation_location()
+        + push_log_activity()
+    }
+}
+
+' --- Blok 5: Output & Pelaporan ---
+package "Sistem Pelaporan" <<Rectangle>> PURPLE_BOX {
+    class "Laporan" as Report << (S, #E1BEE7) Service >> PURPLE_BOX {
+        * id_lap : Integer
+        --
+        * tgl_cetak : Date
+        * periode_filter : String
+        --
+        + generate_pdf_document()
+        + stream_excel_format()
+    }
+}
+
+' --- Hubungan Relasi (Tidy Layout) ---
+Dept "1" *-- "0..*" Pers : bernaung >
+User "1" - "1" Pers : identitas <
+Pers "1" *-- "0..*" Att : melakukan >
+Att "0..*" -right- "1" Report : diproses >
+
+footer Generated for Polsek Ibun Attendance System @ 2026
+@enduml

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Monitoring{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <h3>Selamat Datang, {{ user.full_name }}!</h3>
+    <p>Berikut adalah ringkasan absensi Anda.</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="glass-card stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_hadir }}</h3>
+            <p>{{ 'Total Karyawan Hadir Hari Ini' if user.role == 'admin' else 'Total Hari Hadir' }}</p>
+        </div>
+    </div>
+
+    <div class="glass-card stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ tepat_waktu }}</h3>
+            <p>{{ 'Hadir Tepat Waktu (< 08:00)' if user.role=='admin' else 'Tepat Waktu' }}</p>
+        </div>
+    </div>
+
+</div>
+
+<div class="glass-card">
+    <h3>Aktivitas Terbaru</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    {% if user.role == 'admin' %}
+                    <th>Nama</th>
+                    {% endif %}
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                    <th>Jam Masuk</th>
+                    <th>Jam Pulang</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in all_records %}
+                <tr>
+                    {% if user.role == 'admin' %}
+                    <td style="font-weight: 500;">{{ record.user.full_name }}</td>
+                    {% endif %}
+                    <td>{{ record.date.strftime('%d-%m-%Y') }}</td>
+                    <td><span class="status-badge {{ record.status|lower }}">{{ 'Hadir' if record.status == 'Present'
+                            else record.status }}</span></td>
+                    <td><span style="color: var(--primary-color); font-weight: 500;">{{
+                            record.arrival_time.strftime('%H:%M:%S') if record.arrival_time else '-' }}</span></td>
+                    <td><span style="color: #d63031; font-weight: 500;">{{ record.departure_time.strftime('%H:%M:%S') if
+                            record.departure_time else '-' }}</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="{{ '5' if user.role == 'admin' else '4' }}" style="text-align: center;">Belum ada data
+                        absensi.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
